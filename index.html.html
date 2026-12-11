@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GestionPro - Navigation</title>
+    <style>
+        /* --- RESET & BASES --- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { display: flex; height: 100vh; background-color: #f4f6f9; overflow: hidden; }
+
+        /* --- BARRE LATÉRALE (SIDEBAR) --- */
+        .sidebar {
+            width: 260px;
+            background-color: #1e293b;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 0;
+            flex-shrink: 0;
+        }
+        .logo { padding: 0 20px 20px; font-size: 22px; font-weight: bold; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #334155; }
+        .logo span { color: #3b82f6; }
+
+        .menu { list-style: none; margin-top: 20px; flex: 1; }
+        .menu li { margin-bottom: 5px; }
+        .menu li a {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px 20px;
+            color: #cbd5e1;
+            text-decoration: none;
+            transition: 0.3s;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        .menu li a:hover { background-color: #334155; color: white; }
+        .menu li a.active { background-color: #2563eb; color: white; border-radius: 0 20px 20px 0; margin-right: 15px; font-weight: 500; }
+
+        .user-profile { padding: 20px; border-top: 1px solid #334155; display: flex; align-items: center; gap: 15px; }
+        .avatar { width: 40px; height: 40px; background-color: #3b82f6; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-weight: bold; }
+        .user-info h4 { font-size: 14px; }
+        .user-info p { font-size: 12px; color: #94a3b8; }
+
+        /* --- CONTENU PRINCIPAL --- */
+        .main-content { flex: 1; display: flex; flex-direction: column; overflow-y: auto; }
+
+        /* En-tête */
+        .header {
+            background-color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+            flex-shrink: 0;
+        }
+        .header h1 { font-size: 18px; color: #1e293b; }
+        .status-badge { background-color: #dcfce7; color: #166534; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: bold; }
+
+        /* Zone de contenu */
+        .content-area { padding: 30px; flex: 1; }
+
+        /* --- GESTION DES PAGES --- */
+        .page { display: none; animation: fadeIn 0.3s ease; }
+        .page.active { display: block; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- STYLES SPÉCIFIQUES AUX PAGES --- */
+        
+        /* Cartes de statistiques (Dashboard) */
+        .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; padding: 20px; border-radius: 8px; border-left: 4px solid; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .stat-card h3 { font-size: 13px; color: #64748b; margin-bottom: 8px; font-weight: 500; }
+        .stat-card p { font-size: 24px; font-weight: bold; color: #1e293b; }
+        .border-blue { border-left-color: #3b82f6; }
+        .border-green { border-left-color: #22c55e; }
+        .border-yellow { border-left-color: #eab308; }
+        .border-red { border-left-color: #ef4444; }
+
+        /* Boutons */
+        .btn-new { background-color: #2563eb; color: white; border: none; padding: 10px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; transition: 0.2s; }
+        .btn-new:hover { background-color: #1d4ed8; }
+        .page-header-flex { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+
+        /* Grille de projets */
+        .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .project-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-top: 4px solid #3b82f6; }
+        .project-card h3 { color: #1e293b; margin-bottom: 10px; font-size: 16px; }
+        .project-card p { color: #64748b; font-size: 14px; margin-bottom: 15px; }
+        .project-progress { height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; margin-bottom: 5px; }
+        .project-progress-bar { height: 100%; background: #22c55e; }
+
+        /* Liste des tâches */
+        .task-list { background: white; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); overflow: hidden; }
+        .task-item { display: flex; align-items: center; padding: 15px 20px; border-bottom: 1px solid #e2e8f0; gap: 15px; }
+        .task-item:last-child { border-bottom: none; }
+        .task-checkbox { width: 20px; height: 20px; cursor: pointer; accent-color: #2563eb; }
+        .task-content { flex: 1; }
+        .task-content h4 { font-size: 15px; color: #1e293b; }
+        .task-content p { font-size: 12px; color: #64748b; margin-top: 3px; }
+        .badge { padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: bold; }
+        .badge-haute { background: #fee2e2; color: #991b1b; }
+        .badge-moyenne { background: #fef3c7; color: #92400e; }
+        .badge-basse { background: #dcfce7; color: #166534; }
+
+        /* Grille d'équipe */
+        .team-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+        .team-card { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); text-align: center; }
+        .team-card .avatar-large { width: 70px; height: 70px; border-radius: 50%; background: #e0e7ff; color: #4338ca; display: flex; justify-content: center; align-items: center; font-size: 24px; font-weight: bold; margin: 0 auto 15px; }
+        .team-card h3 { font-size: 16px; color: #1e293b; }
+        .team-card p { font-size: 13px; color: #64748b; margin-bottom: 15px; }
+        .team-status { display: inline-block; padding: 4px 10px; border-radius: 12px; font-size: 11px; font-weight: bold; background: #dcfce7; color: #166534; }
+
+        /* Formulaire Paramètres */
+        .settings-form { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); max-width: 600px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; font-size: 14px; color: #1e293b; margin-bottom: 8px; font-weight: 500; }
+        .form-group input, .form-group select { width: 100%; padding: 10px 15px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; outline: none; }
+        .form-group input:focus { border-color: #2563eb; }
+        .btn-save { background-color: #22c55e; color: white; border: none; padding: 12px 25px; border-radius: 6px; cursor: pointer; font-weight: bold; font-size: 14px; }
+        .btn-save:hover { background-color: #16a34a; }
+    </style>
+</head>
+<body>
+
+    <!-- BARRE LATÉRALE -->
+    <div class="sidebar">
+        <div class="logo">
+            <span>🔵</span> GestionPro
+        </div>
+        <ul class="menu">
+            <!-- Navigation avec attribut data-target -->
+            <li><a onclick="showPage('dashboard', this)" id="link-dashboard" class="active">🏠 Tableau de bord</a></li>
+            <li><a onclick="showPage('projets', this)" id="link-projets">📁 Projets</a></li>
+            <li><a onclick="showPage('taches', this)" id="link-taches">📋 Tâches</a></li>
+            <li><a onclick="showPage('equipe', this)" id="link-equipe">👥 Équipe</a></li>
+            <li><a onclick="showPage('parametres', this)" id="link-parametres">⚙️ Paramètres</a></li>
+        </ul>
+        <div class="user-profile">
+            <div class="avatar">DF</div>
+            <div class="user-info">
+                <h4>Diène D. Faye</h4>
+                <p>Administrateur</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENU PRINCIPAL -->
+    <div class="main-content">
+        
+        <!-- EN-TÊTE -->
+        <div class="header">
+            <h1 id="page-title">Tableau de bord</h1>
+            <span class="status-badge">● En cours</span>
+        </div>
+
+        <!-- ZONE DE CONTENU -->
+        <div class="content-area">
+            
+            <!-- ================= PAGE 1 : TABLEAU DE BORD ================= -->
+            <div id="dashboard" class="page active">
+                <div class="stats-grid">
+                    <div class="stat-card border-blue">
+                        <h3>Budget utilisé</h3>
+                        <p>1 250 000 FCFA</p>
+                    </div>
+                    <div class="stat-card border-green">
+                        <h3>Tâches terminées</h3>
+                        <p>12 / 20</p>
+                    </div>
+                    <div class="stat-card border-yellow">
+                        <h3>En cours</h3>
+                        <p>5</p>
+                    </div>
+                    <div class="stat-card border-red">
+                        <h3>En retard</h3>
+                        <p>2</p>
+                    </div>
+                </div>
+                <h2 style="margin-bottom: 20px; color: #1e293b;">Tableau Kanban</h2>
+                <div style="background: white; padding: 40px; border-radius: 8px; text-align: center; color: #64748b; border: 2px dashed #cbd5e1;">
+                    [Le tableau Kanban s'affiche ici]
+                </div>
+            </div>
+
+            <!-- ================= PAGE 2 : PROJETS ================= -->
+            <div id="projets" class="page">
+                <div class="page-header-flex">
+                    <h2 style="color: #1e293b;">Tous les projets</h2>
+                    <button class="btn-new">+ Nouveau Projet</button>
+                </div>
+                <div class="projects-grid">
+                    <div class="project-card">
+                        <h3>Refonte Site Web PME</h3>
+                        <p>Client : Entreprise Alpha</p>
+                        <div class="project-progress"><div class="project-progress-bar" style="width: 60%; background: #eab308;"></div></div>
+                        <p style="margin-top: 10px; font-size: 12px; text-align: right;">60%</p>
+                    </div>
+                    <div class="project-card" style="border-top-color: #22c55e;">
+                        <h3>Application Mobile RH</h3>
+                        <p>Client : Interne</p>
+                        <div class="project-progress"><div class="project-progress-bar" style="width: 100%; background: #22c55e;"></div></div>
+                        <p style="margin-top: 10px; font-size: 12px; text-align: right;">100%</p>
+                    </div>
+                    <div class="project-card" style="border-top-color: #ef4444;">
+                        <h3>Campagne Marketing Q4</h3>
+                        <p>Client : Global Corp</p>
+                        <div class="project-progress"><div class="project-progress-bar" style="width: 25%; background: #ef4444;"></div></div>
+                        <p style="margin-top: 10px; font-size: 12px; text-align: right;">25%</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= PAGE 3 : TÂCHES ================= -->
+            <div id="taches" class="page">
+                <div class="page-header-flex">
+                    <h2 style="color: #1e293b;">Mes Tâches</h2>
+                    <button class="btn-new">+ Nouvelle Tâche</button>
+                </div>
+                <div class="task-list">
+                    <div class="task-item">
+                        <input type="checkbox" class="task-checkbox" checked>
+                        <div class="task-content">
+                            <h4 style="text-decoration: line-through; color: #94a3b8;">Validation du budget</h4>
+                            <p>Terminé le 05 Nov</p>
+                        </div>
+                        <span class="badge badge-basse">Terminé</span>
+                    </div>
+                    <div class="task-item">
+                        <input type="checkbox" class="task-checkbox">
+                        <div class="task-content">
+                            <h4>Rédiger le cahier des charges</h4>
+                            <p>Échéance : 15 Nov</p>
+                        </div>
+                        <span class="badge badge-haute">Haute priorité</span>
+                    </div>
+                    <div class="task-item">
+                        <input type="checkbox" class="task-checkbox">
+                        <div class="task-content">
+                            <h4>Maquette de la page d'accueil</h4>
+                            <p>Échéance : 12 Nov</p>
+                        </div>
+                        <span class="badge badge-moyenne">Moyenne priorité</span>
+                    </div>
+                    <div class="task-item">
+                        <input type="checkbox" class="task-checkbox">
+                        <div class="task-content">
+                            <h4>Choisir les couleurs du site</h4>
+                            <p>Échéance : 20 Nov</p>
+                        </div>
+                        <span class="badge badge-basse">Basse priorité</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= PAGE 4 : ÉQUIPE ================= -->
+            <div id="equipe" class="page">
+                <div class="page-header-flex">
+                    <h2 style="color: #1e293b;">Mon Équipe</h2>
+                    <button class="btn-new">+ Inviter un membre</button>
+                </div>
+                <div class="team-grid">
+                    <div class="team-card">
+                        <div class="avatar-large">DF</div>
+                        <h3>Diène D. Faye</h3>
+                        <p>Chef de Projet</p>
+                        <span class="team-status">En ligne</span>
+                    </div>
+                    <div class="team-card">
+                        <div class="avatar-large" style="background: #fce7f3; color: #be185d;">AM</div>
+                        <h3>Aminata M.</h3>
+                        <p>Développeuse Frontend</p>
+                        <span class="team-status">En ligne</span>
+                    </div>
+                    <div class="team-card">
+                        <div class="avatar-large" style="background: #fef3c7; color: #b45309;">SD</div>
+                        <h3>Samba D.</h3>
+                        <p>Designer UI/UX</p>
+                        <span class="team-status" style="background: #f1f5f9; color: #64748b;">Absent</span>
+                    </div>
+                    <div class="team-card">
+                        <div class="avatar-large" style="background: #dcfce7; color: #15803d;">FK</div>
+                        <h3>Fatou K.</h3>
+                        <p>Développeuse Backend</p>
+                        <span class="team-status">En ligne</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ================= PAGE 5 : PARAMÈTRES ================= -->
+            <div id="parametres" class="page">
+                <div class="page-header-flex">
+                    <h2 style="color: #1e293b;">Paramètres du compte</h2>
+                </div>
+                <div class="settings-form">
+                    <div class="form-group">
+                        <label>Nom complet</label>
+                        <input type="text" value="Diène D. Faye">
+                    </div>
+                    <div class="form-group">
+                        <label>Adresse e-mail</label>
+                        <input type="email" value="diene.faye@example.com">
+                    </div>
+                    <div class="form-group">
+                        <label>Langue de l'interface</label>
+                        <select>
+                            <option selected>Français</option>
+                            <option>English</option>
+                            <option>Wolof</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Notifications par e-mail</label>
+                        <select>
+                            <option selected>Activées</option>
+                            <option>Désactivées</option>
+                        </select>
+                    </div>
+                    <button class="btn-save">Enregistrer les modifications</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- SCRIPT POUR LA NAVIGATION -->
+    <script>
+        function showPage(pageId, element) {
+            // 1. Masquer toutes les pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+
+            // 2. Afficher la page ciblée
+            document.getElementById(pageId).classList.add('active');
+
+            // 3. Gérer la classe 'active' sur le menu
+            document.querySelectorAll('.menu li a').forEach(link => {
+                link.classList.remove('active');
+            });
+            element.classList.add('active');
+
+            // 4. Mettre à jour le titre dans l'en-tête
+            const titles = {
+                'dashboard': 'Tableau de bord',
+                'projets': 'Gestion des Projets',
+                'taches': 'Gestion des Tâches',
+                'equipe': 'Gestion de l\'Équipe',
+                'parametres': 'Paramètres'
+            };
+            document.getElementById('page-title').innerText = titles[pageId] || 'GestionPro';
+        }
+    </script>
+
+</body>
+</html>
